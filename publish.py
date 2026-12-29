@@ -3,9 +3,9 @@
 python D:/math/video-site/publish.py VIDEO --slug my-film --title "My Film" --text "One line." [--poster-at 5] [--credits credits.html] [--no-push]
 
 Makes a phone-sized copy and a poster, puts the video at the top of the page, commits and pushes.
-Using an existing slug replaces that video in place. --credits is an HTML fragment for the footer.
+Using an existing slug replaces that video in place. --credits is an HTML fragment shown under the video.
 """
-import argparse, hashlib, html, json, re, subprocess, sys
+import argparse, hashlib, json, re, subprocess, sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
@@ -18,17 +18,6 @@ def run(*cmd):
 
 def git(*args):
     return run("git", "-C", SITE, *args)
-
-
-def put(page, name, block, marker):
-    """Replace the named block, or insert it right after the marker."""
-    block = f"<!-- {name} -->\n{block}\n<!-- /{name} -->"
-    old = re.compile(rf"<!-- {re.escape(name)} -->.*?<!-- /{re.escape(name)} -->", re.S)
-    if old.search(page):
-        return old.sub(lambda _: block, page)
-    if page.count(marker) != 1:
-        sys.exit(f"index.html must contain {marker} exactly once")
-    return page.replace(marker, f"{marker}\n{block}")
 
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -76,25 +65,26 @@ at = a.poster_at if a.poster_at is not None else secs * 0.4
 run("ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", at, "-i", out, "-frames:v", "1",
     "-vf", f"scale={1280 if w > h else 720}:-2", "-q:v", "4", SITE / "posters" / f"{a.slug}.jpg")
 
-length = f"{round(secs)} seconds" if secs < 90 else f"{int(secs // 60)} min {int(secs % 60)} s"
-title, text = html.escape(a.title), html.escape(a.text)
-v = hashlib.sha256(out.read_bytes()).hexdigest()[:8]  # new address when replaced, so phones skip the old copy
-article = f"""<article>
-<video style="aspect-ratio:{w}/{h}" controls playsinline preload="none" poster="posters/{a.slug}.jpg?v={v}" src="videos/{a.slug}.mp4?v={v}" aria-label="{title}"></video>
-<h2>{title}</h2>
-<p>{length}. {text}</p>
-<a class="save" href="videos/{a.slug}.mp4?v={v}" download="{a.slug}.mp4">Download ({max(1, round(size / 1e6))} MB)</a>
-</article>"""
+index = SITE / "videos.json"
+videos = json.loads(index.read_text(encoding="utf-8"))
+old = next((v for v in videos if v["slug"] == a.slug), None)
+new = {
+    "slug": a.slug, "title": a.title, "text": a.text, "seconds": round(secs), "width": w, "height": h,
+    # A new address when the file changes, so phones skip the old copy.
+    "version": hashlib.sha256(out.read_bytes()).hexdigest()[:8],
+    "credits": credits if credits is not None else (old or {}).get("credits", ""),
+}
+if old:
+    videos[videos.index(old)] = new
+else:
+    videos.insert(0, new)
+index.write_text(json.dumps(videos, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
-index = SITE / "index.html"
-page = put(index.read_text(encoding="utf-8"), f"video:{a.slug}", article, "<!-- videos -->")
-if credits:
-    page = put(page, f"credits:{a.slug}", f"<details><summary>Credits for {title}</summary>\n{credits}\n</details>", "<!-- credits -->")
-index.write_text(page, encoding="utf-8", newline="\n")
-
-git("add", "index.html", f"videos/{a.slug}.mp4", f"posters/{a.slug}.jpg")
+git("add", "videos.json", f"videos/{a.slug}.mp4", f"posters/{a.slug}.jpg")
 git("commit", "-qm", f"Publish {a.title}")
 if not a.no_push:
     git("push", "--quiet")
 total = sum(f.stat().st_size for f in (SITE / "videos").iterdir())
-print(f"{'Committed' if a.no_push else 'Pushed'} {a.slug}: {size / 1e6:.1f} MB, {w}x{h}, {length}. All videos: {total / 1e6:.0f} MB (GitHub Pages allows about 1000).")
+print(f"{'Committed' if a.no_push else 'Pushed'} {a.slug}: {size / 1e6:.1f} MB, {w}x{h}, {round(secs)} s. "
+      f"All videos: {total / 1e6:.0f} MB (GitHub Pages allows about 1000).")
+print(f"https://p4rtyyy.github.io/videos/#{a.slug}")

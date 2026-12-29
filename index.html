@@ -10,82 +10,112 @@
 <style>
 :root{color-scheme:dark;--bg:#14161a;--ink:#f3f1ec;--dim:#a9adb5;--line:#2d3138;--gold:#f2b632}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;-webkit-text-size-adjust:100%;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header,main,footer{max-width:40rem;margin:auto;padding:1rem}
-h1{font-size:1.5rem;margin:0}
-article{padding-bottom:1.75rem;margin-bottom:1.75rem;border-bottom:1px solid var(--line)}
-video{display:block;width:100%;height:auto;max-height:82vh;max-height:82svh;background:#000;border-radius:12px;object-fit:contain}
-.tall{aspect-ratio:9/16}.wide{aspect-ratio:16/9}
-h2{font-size:1.25rem;line-height:1.3;margin:.9rem 0 .2rem}
-p{margin:0 0 .5rem;color:var(--dim)}
+h1,h2{line-height:1.25;margin:0}
+h1{font-size:1.5rem}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:.4rem 1rem;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
 a{color:var(--gold)}
-.save{display:inline-block;padding:.65rem 0;min-height:44px}
-details{color:var(--dim);font-size:.875rem;overflow-wrap:anywhere}
-summary{padding:.65rem 0;min-height:44px;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#home{max-width:60rem;margin:auto;padding:1rem}
+#grid{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:1.25rem .75rem;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}
+#grid .wide{grid-column:span 2}
+@media(min-width:700px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#grid a{display:block;color:inherit;text-decoration:none}
+.cover{position:relative;display:block;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:9/16}
+.wide .cover{aspect-ratio:16/9}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover svg{position:absolute;inset:0;margin:auto;width:52px;height:52px}
+.time{position:absolute;right:.5rem;bottom:.5rem;background:#000c;border-radius:6px;padding:0 .4rem;font-size:.8125rem;font-variant-numeric:tabular-nums}
+.name{display:block;font-weight:600;line-height:1.3;margin-top:.5rem}
+#watch{max-width:60rem;margin:auto}
+#bar{display:flex;justify-content:space-between;gap:.5rem;padding:.6rem 1rem}
+video{display:block;width:100%;height:auto;max-height:calc(100vh - 11rem);max-height:calc(100svh - 11rem);background:#000}
+#about{padding:1rem}
+#about p{margin:.25rem 0 1rem;color:var(--dim)}
+#next{display:flex;gap:.75rem}
+#next button{flex:1}
+details{margin-top:1rem;color:var(--dim);font-size:.875rem;overflow-wrap:anywhere}
+summary{padding:.65rem 0;min-height:44px;cursor:pointer}
 </style>
 </head>
 <body>
-<header><h1>Videos</h1></header>
-<main>
-<!-- videos -->
-<!-- video:blox-drop -->
-<article>
-<video style="aspect-ratio:1080/1920" controls playsinline preload="none" poster="posters/blox-drop.jpg?v=37dbbc13" src="videos/blox-drop.mp4?v=37dbbc13" aria-label="1 Block of Water"></video>
-<h2>1 Block of Water</h2>
-<p>20 seconds. A 20-second Minecraft Short: Steve, one water block, thirty blocks up — and a twist.</p>
-<a class="save" href="videos/blox-drop.mp4?v=37dbbc13" download="blox-drop.mp4">Download (11 MB)</a>
-</article>
-<!-- /video:blox-drop -->
-<!-- video:molasses -->
-<article>
-<video class="wide" controls playsinline preload="none" poster="posters/molasses.jpg" src="videos/molasses.mp4" aria-label="The Molasses Flood"></video>
-<h2>The Molasses Flood</h2>
-<p>21 seconds. In January 1919, a wave of molasses swallowed a Boston street. Turn your phone sideways for full screen.</p>
-<a class="save" href="videos/molasses.mp4" download>Download (11 MB)</a>
-</article>
-<!-- /video:molasses -->
-<!-- video:paper-to-the-moon -->
-<article>
-<video class="tall" controls playsinline preload="none" poster="posters/paper-to-the-moon.jpg" src="videos/paper-to-the-moon.mp4" aria-label="42 Folds to the Moon"></video>
-<h2>42 Folds to the Moon</h2>
-<p>21 seconds. What happens if you keep folding one sheet of paper.</p>
-<a class="save" href="videos/paper-to-the-moon.mp4" download>Download (8 MB)</a>
-</article>
-<!-- /video:paper-to-the-moon -->
-<!-- video:sword-of-damocles -->
-<article>
-<video class="tall" controls playsinline preload="none" poster="posters/sword-of-damocles.jpg" src="videos/sword-of-damocles.mp4" aria-label="The Sword of Damocles"></video>
-<h2>The Sword of Damocles</h2>
-<p>57 seconds. You get the throne. Do not look up.</p>
-<a class="save" href="videos/sword-of-damocles.mp4" download>Download (16 MB)</a>
-</article>
-<!-- /video:sword-of-damocles -->
+<main id="home">
+<h1>Videos</h1>
+<p id="status" role="status">Loading…</p>
+<ul id="grid"></ul>
 </main>
-<footer>
-<!-- credits -->
-<!-- credits:blox-drop -->
-<details><summary>Credits for 1 Block of Water</summary>
-<p>Made with Minecraft textures, skin and sounds. Not an official Minecraft product; not approved by or associated with Mojang or Microsoft.</p>
-</details>
-<!-- /credits:blox-drop -->
-<!-- credits:molasses -->
-<details><summary>Credits for The Molasses Flood</summary>
-<p>Photographs via Wikimedia Commons, converted to black and white:</p>
-<ul>
-<li><a href="https://commons.wikimedia.org/wiki/File:-220--234_Tremont_Street_(14334972927).jpg">220–234 Tremont Street</a>, City of Boston Archives, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
-<li><a href="https://commons.wikimedia.org/wiki/File:Atlantic_Avenue,_North_End,_Boston_(8272170071).jpg">Atlantic Avenue, North End</a>, Boston City Archives, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
-<li>Public domain: <a href="https://commons.wikimedia.org/wiki/File:BostonMolassesDisaster.jpg">flood wreckage</a> (BPL), <a href="https://commons.wikimedia.org/wiki/File:Boston_1919_molasses_disaster_-_el_train_structure.jpg">elevated railway</a>, <a href="https://commons.wikimedia.org/wiki/File:TheBostonDailyGlobe-frontpage-1919-1-16.jpg">Boston Daily Globe</a>, <a href="https://commons.wikimedia.org/wiki/File:Boston_post-January_16,_1919,.jpg">Boston Post</a>, <a href="https://commons.wikimedia.org/wiki/File:North_End_molasses_tank.jpg">molasses tank</a> (The Bostonian Society)</li>
-</ul>
-<p>Sound: <a href="https://freesound.org/people/pjcohen/sounds/410691">Symphonic_Concert_Bass_Drum_Vel25.wav</a> by pjcohen, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, edited.</p>
-</details>
-<!-- /credits:molasses -->
-</footer>
+<main id="watch" hidden>
+<div id="bar"><button id="back">All videos</button><button id="share">Share</button></div>
+<video id="player" controls controlslist="nodownload" playsinline></video>
+<div id="about">
+<h2 id="title" tabindex="-1"></h2>
+<p id="text"></p>
+<div id="next"><button id="prev">Previous</button><button id="fwd">Next</button></div>
+<details id="credits"><summary>Credits</summary><div></div></details>
+</div>
+</main>
+<noscript>Turn on JavaScript to watch the videos.</noscript>
 <script>
-// Starting one video pauses the others.
-const all=[...document.querySelectorAll('video')];
-all.forEach(v=>v.addEventListener('play',()=>all.forEach(o=>o!==v&&o.pause())));
+// Each video has its own link: https://p4rtyyy.github.io/videos/#slug
+const $=id=>document.getElementById(id),player=$('player');
+let list=[],at=-1,scroll=0;
+const clock=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
+const file=(v,dir,ext)=>`${dir}/${v.slug}.${ext}?v=${v.version}`;
+
+function show(){
+  const i=list.findIndex(v=>'#'+v.slug===location.hash);
+  if(i===at)return;
+  if(at<0)scroll=scrollY;
+  at=i;
+  const v=list[i];
+  $('home').hidden=!!v;$('watch').hidden=!v;
+  if(!v){player.pause();player.removeAttribute('src');player.load();document.title='Videos';scrollTo(0,scroll);return}
+  document.title=v.title;
+  player.style.aspectRatio=v.width+'/'+v.height;
+  player.poster=file(v,'posters','jpg');
+  player.src=file(v,'videos','mp4');
+  player.setAttribute('aria-label',v.title);
+  $('title').textContent=v.title;$('text').textContent=v.text;
+  $('credits').hidden=!v.credits;$('credits').open=false;
+  $('credits').querySelector('div').innerHTML=v.credits||'';
+  $('prev').disabled=i===0;$('fwd').disabled=i===list.length-1;
+  $('share').textContent='Share';
+  scrollTo(0,0);$('title').focus({preventScroll:true});
+  // Allowed after a tap; a link opened directly waits for the play button.
+  player.play().catch(()=>{});
+}
+// Switch inside the tap itself, so phones allow sound.
+const go=(hash,replace)=>{history[replace?'replaceState':'pushState'](null,'',hash||location.pathname);show()};
+
+$('grid').onclick=e=>{const a=e.target.closest('a');if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();go(a.getAttribute('href'))}};
+$('back').onclick=()=>go('');
+$('prev').onclick=()=>go('#'+list[at-1].slug,true);
+$('fwd').onclick=()=>go('#'+list[at+1].slug,true);
+$('share').onclick=async()=>{
+  try{
+    if(navigator.share)await navigator.share({title:list[at].title,url:location.href});
+    else{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copied'}
+  }catch(e){if(e.name!=='AbortError')$('share').textContent="Couldn't share"}
+};
+addEventListener('popstate',show);addEventListener('hashchange',show);
+
+fetch('videos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+  list=d;
+  for(const v of list){
+    const li=document.createElement('li');
+    if(v.width>v.height)li.className='wide';
+    li.innerHTML='<a><span class="cover"><img alt="" loading="lazy"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26" fill="#000a"/><path d="M21 16l16 10-16 10z" fill="#fff"/></svg><span class="time"></span></span><span class="name"></span></a>';
+    li.firstChild.href='#'+v.slug;
+    li.querySelector('img').src=file(v,'posters','jpg');
+    li.querySelector('.time').textContent=clock(v.seconds);
+    li.querySelector('.name').textContent=v.title;
+    $('grid').append(li);
+  }
+  $('status').hidden=true;show();
+}).catch(()=>{$('status').textContent="The videos didn't load. Check your connection and refresh."});
 </script>
 </body>
 </html>
