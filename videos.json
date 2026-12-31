@@ -1,5 +1,15 @@
 [
  {
+  "slug": "stock-market-crash-1929",
+  "title": "The Stock Market Crash of 1929",
+  "text": "A Minecraft-style explainer for kids: how the 1929 stock market crash happened and what America learned.",
+  "seconds": 70,
+  "width": 1080,
+  "height": 1920,
+  "version": "2c31f3a6",
+  "credits": "<p>Made with Minecraft textures and sounds. Not an official Minecraft product; not approved by or associated with Mojang or Microsoft.</p>"
+ },
+ {
   "slug": "why-trump-bombed-cuba",
   "title": "Why Trump Bombed Cuba",
   "text": "A Minecraft-style explainer on the December 28 US strike on Havana's harbor, and the reasons Trump gave for it.",
